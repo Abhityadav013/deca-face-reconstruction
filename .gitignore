@@ -1,0 +1,22 @@
+# third-party weights / licence-restricted assets - never commit
+*.pkl
+*.tar
+*.zip
+*.pth
+*.npz
+# original photographs (submitted to ORTUS only)
+*.HEIC
+*.heic
+inputs/
+inputs_prepared/
+# large generated meshes
+*.obj
+*.mat
+__pycache__/
+.DS_Store
+.ipynb_checkpoints/
+# figures that contain the real photographs (ORTUS only, never public)
+*_vis.jpg
+*_vis_original_size.jpg
+landmark_check.png
+crossview_frontal_mesh_on_profile_photo.png

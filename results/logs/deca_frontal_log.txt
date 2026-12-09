@@ -1,0 +1,16 @@
+creating the FLAME Decoder
+trained model found. load /content/DECA/data/deca_model.tar
+-- please check the results in /content/drive/MyDrive/Computer_Vision/Assignment_5/results/deca_frontal
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=None`.
+  warnings.warn(msg)
+
+  0%|          | 0/1 [00:00<?, ?it/s]W1209 14:27:50.869000 9927 torch/_inductor/utils.py:1806] [0/0] Not enough SMs to use max_autotune_gemm mode
+/content/DECA/decalib/utils/util.py:272: UserWarning: Using torch.cross without specifying the dim arg is deprecated.
+Please either pass the dim explicitly or simply use torch.linalg.cross.
+The default value of dim will change to agree with that of linalg.cross in a future release. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Cross.cpp:63.)
+  torch.cross(vertices_faces[:, 2] - vertices_faces[:, 1], vertices_faces[:, 0] - vertices_faces[:, 1]))
+
+100%|██████████| 1/1 [01:08<00:00, 68.83s/it]
+100%|██████████| 1/1 [01:08<00:00, 68.83s/it]

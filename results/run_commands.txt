@@ -1,0 +1,3 @@
+# run from the DECA repo root (cd DECA)
+python demos/demo_reconstruct.py -i <A5_DIR>/inputs_prepared/frontal_prep.jpg -s <A5_DIR>/results/deca_frontal --device cuda --iscrop True --detector fan --rasterizer_type standard --saveObj True --saveVis True --saveKpt True --saveDepth True --saveImages True --saveMat True --useTex False --extractTex True --render_orig True
+python demos/demo_reconstruct.py -i <A5_DIR>/inputs_prepared/profile_prep.jpg -s <A5_DIR>/results/deca_profile --device cuda --iscrop True --detector fan --rasterizer_type standard --saveObj True --saveVis True --saveKpt True --saveDepth True --saveImages True --saveMat True --useTex False --extractTex True --render_orig True

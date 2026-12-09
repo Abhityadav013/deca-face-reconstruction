@@ -1,0 +1,46 @@
+{
+  "frontal": {
+    "original": "frontal.HEIC",
+    "md5": "2327173d65cde808f747ac02df153b0e",
+    "format": "HEIF",
+    "original_size": [
+      4284,
+      5712
+    ],
+    "exif_orientation": 1,
+    "camera": "iPhone 17 Pro",
+    "datetime": "2026:12:09 15:34:02",
+    "upright_size": [
+      4284,
+      5712
+    ],
+    "scale": 0.28011,
+    "prepared": "frontal_prep.jpg",
+    "prepared_size": [
+      1200,
+      1600
+    ]
+  },
+  "profile": {
+    "original": "profile.HEIC",
+    "md5": "a62101bc8c8ffc1a54998d27bec1f480",
+    "format": "HEIF",
+    "original_size": [
+      4284,
+      5712
+    ],
+    "exif_orientation": 1,
+    "camera": "iPhone 17 Pro",
+    "datetime": "2026:12:09 15:34:12",
+    "upright_size": [
+      4284,
+      5712
+    ],
+    "scale": 0.28011,
+    "prepared": "profile_prep.jpg",
+    "prepared_size": [
+      1200,
+      1600
+    ]
+  }
+}

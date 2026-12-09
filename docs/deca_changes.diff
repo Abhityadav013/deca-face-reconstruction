@@ -1,0 +1,192 @@
+diff --git a/decalib/datasets/detectors.py b/decalib/datasets/detectors.py
+index 631cd40..0b0ff05 100755
+--- a/decalib/datasets/detectors.py
++++ b/decalib/datasets/detectors.py
+@@ -19,7 +19,7 @@ import torch
+ class FAN(object):
+     def __init__(self):
+         import face_alignment
+-        self.model = face_alignment.FaceAlignment(face_alignment.LandmarksType._2D, flip_input=False)
++        self.model = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, flip_input=False)
+ 
+     def run(self, image):
+         '''
+diff --git a/decalib/deca.py b/decalib/deca.py
+index bfa8bcd..25a2427 100644
+--- a/decalib/deca.py
++++ b/decalib/deca.py
+@@ -86,7 +86,7 @@ class DECA(nn.Module):
+         model_path = self.cfg.pretrained_modelpath
+         if os.path.exists(model_path):
+             print(f'trained model found. load {model_path}')
+-            checkpoint = torch.load(model_path)
++            checkpoint = torch.load(model_path, weights_only=False)
+             self.checkpoint = checkpoint
+             util.copy_state_dict(self.E_flame.state_dict(), checkpoint['E_flame'])
+             util.copy_state_dict(self.E_detail.state_dict(), checkpoint['E_detail'])
+diff --git a/decalib/trainer.py b/decalib/trainer.py
+index e1d1030..4a1ebfa 100644
+--- a/decalib/trainer.py
++++ b/decalib/trainer.py
+@@ -89,7 +89,7 @@ class Trainer(object):
+         # resume training, including model weight, opt, steps
+         # import ipdb; ipdb.set_trace()
+         if self.cfg.train.resume and os.path.exists(os.path.join(self.cfg.output_dir, 'model.tar')):
+-            checkpoint = torch.load(os.path.join(self.cfg.output_dir, 'model.tar'))
++            checkpoint = torch.load(os.path.join(self.cfg.output_dir, 'model.tar', weights_only=False))
+             for key in model_dict.keys():
+                 if key in checkpoint.keys():
+                     util.copy_state_dict(model_dict[key], checkpoint[key])
+@@ -99,7 +99,7 @@ class Trainer(object):
+             logger.info(f"training start from step {self.global_step}")
+         # load model weights only
+         elif os.path.exists(self.cfg.pretrained_modelpath):
+-            checkpoint = torch.load(self.cfg.pretrained_modelpath)
++            checkpoint = torch.load(self.cfg.pretrained_modelpath, weights_only=False)
+             key = 'E_flame'
+             util.copy_state_dict(model_dict[key], checkpoint[key])
+             self.global_step = 0
+diff --git a/decalib/utils/rasterizer/standard_rasterize_cuda_kernel.cu b/decalib/utils/rasterizer/standard_rasterize_cuda_kernel.cu
+index f88432b..74e570d 100755
+--- a/decalib/utils/rasterizer/standard_rasterize_cuda_kernel.cu
++++ b/decalib/utils/rasterizer/standard_rasterize_cuda_kernel.cu
+@@ -241,23 +241,23 @@ std::vector<at::Tensor> forward_rasterize_cuda(
+     const int threads = 512;
+     const dim3 blocks_1 ((batch_size * ntri - 1) / threads +1);
+ 
+-    AT_DISPATCH_FLOATING_TYPES(face_vertices.type(), "forward_rasterize_cuda1", ([&] {
++    AT_DISPATCH_FLOATING_TYPES(face_vertices.scalar_type(), "forward_rasterize_cuda1", ([&] {
+       forward_rasterize_cuda_kernel<scalar_t><<<blocks_1, threads>>>(
+-        face_vertices.data<scalar_t>(),
+-        depth_buffer.data<scalar_t>(),
+-        triangle_buffer.data<int>(),
+-        baryw_buffer.data<scalar_t>(),
++        face_vertices.data_ptr<scalar_t>(),
++        depth_buffer.data_ptr<scalar_t>(),
++        triangle_buffer.data_ptr<int>(),
++        baryw_buffer.data_ptr<scalar_t>(),
+         batch_size, h, w,
+         ntri);
+       }));
+ 
+     // better to do it twice  (or there will be balck spots in the rendering)
+-    AT_DISPATCH_FLOATING_TYPES(face_vertices.type(), "forward_rasterize_cuda2", ([&] {
++    AT_DISPATCH_FLOATING_TYPES(face_vertices.scalar_type(), "forward_rasterize_cuda2", ([&] {
+         forward_rasterize_cuda_kernel<scalar_t><<<blocks_1, threads>>>(
+-        face_vertices.data<scalar_t>(),
+-        depth_buffer.data<scalar_t>(),
+-        triangle_buffer.data<int>(),
+-        baryw_buffer.data<scalar_t>(),
++        face_vertices.data_ptr<scalar_t>(),
++        depth_buffer.data_ptr<scalar_t>(),
++        triangle_buffer.data_ptr<int>(),
++        baryw_buffer.data_ptr<scalar_t>(),
+         batch_size, h, w,
+         ntri);
+         }));
+@@ -286,24 +286,24 @@ std::vector<at::Tensor> forward_rasterize_colors_cuda(
+     const dim3 blocks_1 ((batch_size * ntri - 1) / threads +1);
+     //initial 
+ 
+-    AT_DISPATCH_FLOATING_TYPES(face_vertices.type(), "forward_rasterize_colors_cuda", ([&] {
++    AT_DISPATCH_FLOATING_TYPES(face_vertices.scalar_type(), "forward_rasterize_colors_cuda", ([&] {
+       forward_rasterize_colors_cuda_kernel<scalar_t><<<blocks_1, threads>>>(
+-        face_vertices.data<scalar_t>(),
+-        face_colors.data<scalar_t>(),
+-        depth_buffer.data<scalar_t>(),
+-        triangle_buffer.data<int>(),
+-        images.data<scalar_t>(),
++        face_vertices.data_ptr<scalar_t>(),
++        face_colors.data_ptr<scalar_t>(),
++        depth_buffer.data_ptr<scalar_t>(),
++        triangle_buffer.data_ptr<int>(),
++        images.data_ptr<scalar_t>(),
+         batch_size, h, w,
+         ntri);
+       }));
+     // better to do it twice 
+-    // AT_DISPATCH_FLOATING_TYPES(face_vertices.type(), "forward_rasterize_colors_cuda", ([&] {
++    // AT_DISPATCH_FLOATING_TYPES(face_vertices.scalar_type(), "forward_rasterize_colors_cuda", ([&] {
+     //     forward_rasterize_colors_cuda_kernel<scalar_t><<<blocks_1, threads>>>(
+-    //       face_vertices.data<scalar_t>(),
+-    //       face_colors.data<scalar_t>(),
+-    //       depth_buffer.data<scalar_t>(),
+-    //       triangle_buffer.data<int>(),
+-    //       images.data<scalar_t>(),
++    //       face_vertices.data_ptr<scalar_t>(),
++    //       face_colors.data_ptr<scalar_t>(),
++    //       depth_buffer.data_ptr<scalar_t>(),
++    //       triangle_buffer.data_ptr<int>(),
++    //       images.data_ptr<scalar_t>(),
+     //       batch_size, h, w,
+     //       ntri);
+     //     }));
+diff --git a/decalib/utils/renderer.py b/decalib/utils/renderer.py
+index 6762c2b..ff217bc 100755
+--- a/decalib/utils/renderer.py
++++ b/decalib/utils/renderer.py
+@@ -38,8 +38,8 @@ def set_rasterizer(type = 'pytorch3d'):
+         standard_rasterize_cuda = \
+             load(name='standard_rasterize_cuda', 
+                 sources=[f'{curr_dir}/rasterizer/standard_rasterize_cuda.cpp', f'{curr_dir}/rasterizer/standard_rasterize_cuda_kernel.cu'], 
+-                extra_cuda_cflags = ['-std=c++14', '-ccbin=$$(which gcc-7)']) # cuda10.2 is not compatible with gcc9. Specify gcc 7 
+-        from standard_rasterize_cuda import standard_rasterize
++                extra_cuda_cflags=['-std=c++20']) # cuda10.2 is not compatible with gcc9. Specify gcc 7 
++        standard_rasterize = standard_rasterize_cuda.standard_rasterize
+         # If JIT does not work, try manually installation first
+         # 1. see instruction here: pixielib/utils/rasterizer/INSTALL.md
+         # 2. add this: "from .rasterizer.standard_rasterize_cuda import standard_rasterize" here
+diff --git a/decalib/utils/tensor_cropper.py b/decalib/utils/tensor_cropper.py
+index 3100d6b..7c7dbbc 100644
+--- a/decalib/utils/tensor_cropper.py
++++ b/decalib/utils/tensor_cropper.py
+@@ -6,7 +6,7 @@ return: cropped image, tform(used for transform the keypoint accordingly)
+ only support crop to squared images
+ '''
+ import torch
+-from kornia.geometry.transform.imgwarp import (
++from kornia.geometry.transform import (
+     warp_perspective, get_perspective_transform, warp_affine
+ )
+ 
+diff --git a/decalib/utils/trainer.py b/decalib/utils/trainer.py
+index 3a192d4..3943d2d 100644
+--- a/decalib/utils/trainer.py
++++ b/decalib/utils/trainer.py
+@@ -79,7 +79,7 @@ class Trainer(object):
+         model_dict = self.deca.model_dict()
+         # resume training, including model weight, opt, steps
+         if self.cfg.train.resume and os.path.exists(os.path.join(self.cfg.output_dir, 'model.tar')):
+-            checkpoint = torch.load(os.path.join(self.cfg.output_dir, 'model.tar'))
++            checkpoint = torch.load(os.path.join(self.cfg.output_dir, 'model.tar', weights_only=False))
+             for key in model_dict.keys():
+                 if key in checkpoint.keys():
+                     util.copy_state_dict(model_dict[key], checkpoint[key])
+@@ -89,7 +89,7 @@ class Trainer(object):
+             logger.info(f"training start from step {self.global_step}")
+         # load model weights only
+         elif os.path.exists(self.cfg.pretrained_modelpath):
+-            checkpoint = torch.load(self.cfg.pretrained_modelpath)
++            checkpoint = torch.load(self.cfg.pretrained_modelpath, weights_only=False)
+             for key in model_dict.keys():
+                 if key in checkpoint.keys():
+                     util.copy_state_dict(model_dict[key], checkpoint[key])
+diff --git a/decalib/utils/util.py b/decalib/utils/util.py
+index a62a47d..28718e8 100755
+--- a/decalib/utils/util.py
++++ b/decalib/utils/util.py
+@@ -673,10 +673,10 @@ def load_local_mask(image_size=256, mode='bbx'):
+         eye_nose = np.array([490, 1558, 700, 1050+50])
+         mouth = np.array([574, 1474, 1050, 1550])
+         ratio = image_size / 2048.
+-        face = (face * ratio).astype(np.int)
+-        forehead = (forehead * ratio).astype(np.int)
+-        eye_nose = (eye_nose * ratio).astype(np.int)
+-        mouth = (mouth * ratio).astype(np.int)
++        face = (face * ratio).astype(int)
++        forehead = (forehead * ratio).astype(int)
++        eye_nose = (eye_nose * ratio).astype(int)
++        mouth = (mouth * ratio).astype(int)
+         regional_mask = np.array([face, forehead, eye_nose, mouth])
+ 
+     return regional_mask
