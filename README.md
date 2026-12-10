@@ -11,7 +11,7 @@ viewpoints and comparing the two results.
 The photos show my sister. I took both pictures with my iPhone in one session, and she agreed to their use
 for this assignment. The original photos are only submitted to ORTUS and are not in this repository.
 
-- Original code: https://github.com/yfeng95/DECA, commit `a11554ae2a2b0f3998cf1fa94dd4db03babb34a2` (22 Feb 2023)
+- Original code: https://github.com/yfeng95/DECA
 - Face model: FLAME 2020, https://flame.is.tue.mpg.de
 - Everything ran in Google Colab on a Tesla T4 GPU
 - The whole pipeline is in [`notebooks/Assignment5_DECA_Colab.ipynb`](notebooks/Assignment5_DECA_Colab.ipynb)
